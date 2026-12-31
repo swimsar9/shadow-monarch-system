@@ -1,7 +1,7 @@
 /* THE SYSTEM · private cloud sync. Local quest data is always retained. */
 window.HUNTER_CLOUD = (() => {
   'use strict';
-  const URL = 'https://nvihmalcdfhtjkhreask.supabase.co';
+  const PROJECT_URL = 'https://nvihmalcdfhtjkhreask.supabase.co';
   const PUBLISHABLE_KEY = 'sb_publishable_BHfOgyUTVhijbkkENksClQ_xmbVykq-';
   const TABLE = 'hunter_cloud_saves';
   const LINKED_KEY = 'shadow-monarch-linked-cloud-account-v1';
@@ -192,7 +192,7 @@ window.HUNTER_CLOUD = (() => {
   };
   const register = async () => {
     if (!window.supabase || !window.supabase.createClient) {say('Cloud sign-in library is unavailable. Check your connection; local progress still works.');return;}
-    client = window.supabase.createClient(URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    client = window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     client.auth.onAuthStateChange((event,session)=>{
       if (event === 'SIGNED_OUT') setTimeout(()=>connectUser(null),0);
       else if (session && session.user) setTimeout(()=>connectUser(session.user),0);
