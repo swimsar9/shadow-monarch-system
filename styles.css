@@ -198,3 +198,42 @@
  .grid.four>.card{padding:12px 11px}
  .stat-value{font-size:1.12rem}
 }
+
+
+/* V11.2 · Portrait-first: NEVER require horizontal page scrolling */
+.mobile-breakdown{display:none}
+@media(max-width:700px){
+ html,body{width:100%;max-width:100%;overflow-x:clip;overflow-y:auto}
+ .shell,.main-shell,main,#app,#app>.stack,.stack,.stack>*,.card,.hero,
+ .grid,.grid>*,.analytics-categories,.analytics-categories>*{
+  box-sizing:border-box;min-width:0!important;max-width:100%;width:100%;
+ }
+ #app>.stack,.stack{display:grid;grid-template-columns:minmax(0,1fr)!important}
+ .grid.four,.grid.two,.grid.three,.analytics-categories{
+  display:grid;grid-template-columns:minmax(0,1fr)!important;gap:10px
+ }
+ .grid.four>.card{width:100%;min-width:0!important;overflow:visible;padding:15px 16px}
+ .stat-value{font-size:clamp(1.35rem,6vw,1.9rem);max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.26}
+ .stat-detail,.stat-label{white-space:normal;overflow-wrap:anywhere}
+ .hero .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
+ .hero .hero-stats .hero-stat{width:auto;min-width:0!important;overflow-wrap:anywhere}
+ .hero-stat strong{white-space:normal;overflow-wrap:anywhere}
+ .analytics-chart{width:100%;max-width:100%;min-width:0!important;overflow:hidden!important;gap:2px;padding-inline:0}
+ .analytics-chart .analytics-bar-col{min-width:0!important;max-width:none;flex:1 1 0!important;overflow:hidden;gap:4px}
+ .analytics-chart .analytics-bar-col strong,.analytics-chart .analytics-bar-col>span{display:block;max-width:100%;min-width:0;overflow:hidden;font-size:8px;white-space:nowrap;text-overflow:clip}
+ .analytics-chart .analytics-track{min-width:0!important;width:100%}
+ .desktop-breakdown{display:none!important}
+ .mobile-breakdown{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:14px}
+ .mobile-period-card{display:block;min-width:0;width:100%;padding:12px;border:1px solid #303957;border-radius:13px;background:#111831}
+ .mobile-period-card h3{font-size:13px;margin:0 0 12px;color:#e4dafa;letter-spacing:.025em}
+ .mobile-period-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 8px;min-width:0}
+ .mobile-period-metric{display:grid;gap:2px;min-width:0}
+ .mobile-period-metric span{font-size:10px;color:#9caccd}
+ .mobile-period-metric strong{font-size:13px;color:#edf5ff;overflow-wrap:anywhere}
+ .analytics-categories .metric{min-width:0}
+ .analytics-categories .metric span,.analytics-categories .metric strong{min-width:0;overflow-wrap:anywhere}
+ #stats-focus{width:100%;max-width:100%;min-width:0}
+ .date-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;width:100%}
+ .date-nav>*{max-width:100%;min-width:0}
+ .date-nav button{padding:8px}
+}
