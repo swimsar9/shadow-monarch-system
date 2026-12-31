@@ -265,7 +265,7 @@ const dashboard=()=>{const t=total(),l=lvFor(t),e=get(selected),recent=dailyReco
 };
 const training=()=>{
  const programs=DATA.gym||{},names={Monday:'Glutes',Tuesday:'Back & Core',Wednesday:'Glutes & Quads',Thursday:'Chest & Core',Friday:'Glutes & Hamstrings',UpperBody:'Upper Body',FullBody:'Full Body'};
- const keys=Object.keys(programs),chosen=keys.includes(activeDay)?activeDay:keys[0],workout=(programs[chosen]||[]).filter(([exercise])=>!(/\\brun$/i).test(exercise));
+ const keys=Object.keys(programs),chosen=keys.includes(activeDay)?activeDay:keys[0],workout=(programs[chosen]||[]).filter(([exercise])=>!(/\brun$/i).test(exercise));
  return '<div class="stack"><section class="card"><span class="kicker">⚔️ TRAINING LIBRARY</span><h2>Gym Programs</h2><p class="hint" style="margin-top:8px">Your original routines, preserved. Choose any program to see its exercises and sets; use Daily Quests to select what you actually do each day.</p>'+
  '<div class="day-tabs" style="margin-top:15px">'+keys.map(key=>'<button data-day="'+escape(key)+'" class="'+(chosen===key?'active':'')+'">'+escape(names[key]||key)+'</button>').join('')+'</div>'+
  '<h3 style="margin-top:18px">'+escape(names[chosen]||chosen)+'</h3><div class="divider"></div>'+
