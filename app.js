@@ -1,10 +1,10 @@
 (()=>{'use strict';
 const DATA=window.SYSTEM_DATA||{}, KEY='shadow-monarch-hunter-v1', START=DATA.start||'2026-10-12';
 const titles={dashboard:'COMMAND CENTER',quests:'DAILY QUESTS',stats:'HUNTER ANALYTICS',training:'TRAINING ARC',achievements:'ACHIEVEMENTS',history:'HUNTER LOG',settings:'SETTINGS & BACKUP'};
-const base={entries:{},bonuses:[],rank:'C',targets:{...(DATA.targets||{})}};
+const base={entries:{},bonuses:[],bosses:[],rank:'C',targets:{...(DATA.targets||{})}};
 let state;try{state={...base,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{state={...base}};
 state.entries=state.entries&&typeof state.entries==='object'?state.entries:{};
-state.bonuses=Array.isArray(state.bonuses)?state.bonuses:[];
+state.bonuses=Array.isArray(state.bonuses)?state.bonuses:[];state.bosses=Array.isArray(state.bosses)?state.bosses:[];
 state.targets={...base.targets,...(state.targets||{})};
 const now=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const initial=now()<START?START:now();let selected=initial,view='dashboard',activeDay='Monday';
@@ -16,7 +16,7 @@ const dateShift=(d,days)=>{let x=new Date(d+'T12:00:00');x.setDate(x.getDate()+d
 const dayNumber=d=>{const [y,m,k]=d.split('-').map(Number);return Date.UTC(y,m-1,k)/86400000};
 const currentWeek=d=>Math.floor((dayNumber(d)-dayNumber(START))/7)+13;
 const get=d=>state.entries[d]||{};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({entries:state.entries,bonuses:state.bonuses,rank:state.rank,targets:state.targets}))}catch{notify('Storage unavailable; export a backup')}}; 
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({entries:state.entries,bonuses:state.bonuses,bosses:state.bosses,rank:state.rank,targets:state.targets}))}catch{notify('Storage unavailable; export a backup')}}; 
 const notify=msg=>{const el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),3000)};
 const flag=(e,key)=>!!e[key],count=(e,k)=>n(e[k]);
 const trainingOverride=d=>(DATA.trainingOverrides||{})[d]||null;
@@ -52,6 +52,7 @@ const xpFor=(e,d)=>{
  add('Anatomy Lab Practical 1 passed',d==='2026-11-09'&&flag(e,'anatomyPractical1')?100:0);
  add('Anatomy Lab Practical 2 passed',d==='2026-12-04'&&flag(e,'anatomyPractical2')?100:0);
  add('Recovery override',flag(e,'recovery')?15:0);
+ for(const boss of state.bosses)if(boss.date===d&&Array.isArray(e.bossWins)&&e.bossWins.includes(boss.id))add(boss.title,100);
  return {xp:v,lines};
 };
 const dailyRecords=()=>Object.entries(state.entries).filter(([d])=>d>=START).map(([d,e])=>({date:d,xp:xpFor(e,d).xp,e})).sort((a,b)=>b.date.localeCompare(a.date));
@@ -133,18 +134,18 @@ const plannedRun=date=>{
 };
 let showExamBosses=false;
 const examBosses=(DATA.academicBosses||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+const customBosses=()=>state.bosses.slice().sort((a,b)=>a.date.localeCompare(b.date));
 const examStatus=(boss)=>flag(get(boss.date),boss.key)?'DEFEATED':boss.date<now()?'DATE PASSED':boss.date===now()?'TODAY':'UPCOMING';
 const examCountdown=(date)=>Math.round(dayNumber(date)-dayNumber(now()));
 const upcomingBossBoard=()=>{
- if(!examBosses.length)return '';
- const future=examBosses.filter(x=>x.date>=now()||flag(get(x.date),x.key));
- return '<section class="card"><div class="today-top"><div><span class="kicker">📆 ACADEMIC ARC · FALL 2026</span><h2>Scheduled Boss Battles</h2></div><span class="tag">4 EXAMS</span></div>'+
- '<p class="hint" style="margin:7px 0 14px">Choose a date to open its daily quest board. Boss XP is earned only when you mark the exam as passed.</p>'+
- '<div class="boss-event-list">'+examBosses.map(boss=>{
-  const status=examStatus(boss),days=examCountdown(boss.date);
-  const timing=status==='DEFEATED'?'✓ Passed':days===0?'Today':days>0?'In '+days+' day'+(days===1?'':'s'):'Date passed';
-  return '<button class="boss-event" data-go-date="'+escape(boss.date)+'" aria-label="Open '+escape(boss.title)+' daily quests"><span class="boss-event-main"><strong>'+escape(boss.title)+'</strong><small>'+escape(pretty(boss.date))+' · '+escape(boss.kind)+'</small></span><span class="boss-event-side"><span class="tag '+(status==='DEFEATED'?'greentag':'goldtag')+'">'+escape(timing)+'</span><small>+'+boss.xp+' XP</small></span></button>';
- }).join('')+'</div></section>';
+ const groups=[{name:'MODULE 1 · FOUNDATIONS',note:'Historical milestones · dates not recorded',historic:true},{name:'MODULE 2 · MUSCULOSKELETAL (MSK)',note:'Fall 2026',bosses:examBosses},
+ ...[...new Set(customBosses().map(b=>b.module))].map(name=>({name,note:'Your added exams',bosses:customBosses().filter(b=>b.module===name),custom:true}))];
+ return '<section class="card"><div class="today-top"><div><span class="kicker">📆 ACADEMIC ARC · ALL MODULES</span><h2>Boss Battles by Module</h2></div><span class="tag">'+(examBosses.length+customBosses().length+2)+' BOSSES</span></div>'+
+ '<p class="hint">Foundations is recorded as a historical accomplishment without inventing exam dates or XP. Add upcoming module exams below.</p>'+
+ groups.map(g=>'<div class="boss-module"><h3>'+escape(g.name)+'</h3><p class="hint">'+escape(g.note)+'</p>'+
+ (g.historic?'<div class="boss-legacy"><span>🏆 Foundations · Problem-Solving Exam — completed</span><span>🏆 Foundations · Module Exam — completed</span></div>':
+ '<div class="boss-event-list">'+g.bosses.map(b=>{const done=g.custom?(Array.isArray(get(b.date).bossWins)&&get(b.date).bossWins.includes(b.id)):flag(get(b.date),b.key),days=examCountdown(b.date),timing=done?'✓ Defeated':days===0?'Today':days>0?'In '+days+' days':'Date passed';return '<button class="boss-event" data-go-date="'+escape(b.date)+'"><span class="boss-event-main"><strong>'+escape(b.title)+'</strong><small>'+escape(pretty(b.date))+' · '+escape(b.kind||'Exam')+'</small></span><span class="boss-event-side"><span class="tag '+(done?'greentag':'goldtag')+'">'+escape(timing)+'</span><small>+'+escape(b.xp)+' XP</small></span></button>'}).join('')+'</div>')+'</div>').join('')+
+ '<div class="boss-add"><h3>＋ Add a future boss</h3><div class="fields three"><label class="field"><span>Module</span><input id="boss-module" maxlength="90" placeholder="e.g. Module 3 · Cardio"></label><label class="field"><span>Exam title</span><input id="boss-title" maxlength="100" placeholder="e.g. Module Exam"></label><label class="field"><span>Date</span><input id="boss-date" type="date" min="'+START+'"></label></div><button type="button" class="button small outline" data-action="add-boss">Add boss · +100 XP when passed</button></div></section>';
 };
 
 /* Academic module defaults are suggestions; each day's visibility may be overridden without deleting earned XP. */
@@ -212,6 +213,7 @@ const questsHtml=()=>{
  const recoveryCard=bjjScheduled?
  '<section class="card"><h2>🥋 Sunday BJJ</h2><div class="quest-list">'+check('Complete BJJ session','bjj',30,'Grappling practice · technique and recovery first')+'</div><div class="fields" style="margin-top:13px">'+field('BJJ duration (min)','bjjMinutes','Optional')+'</div></section>':'';
  const todaysBosses=examBosses.filter(b=>b.date===selected);
+ const customToday=customBosses().filter(b=>b.date===selected);
  const isUnscheduled=flag(e,'module')&&!todaysBosses.some(b=>b.key==='module')||flag(e,'problem')&&!todaysBosses.some(b=>b.key==='problem');
  const examVisible=showExamBosses||isUnscheduled;
  const examBoss='<div style="margin-top:12px"><button type="button" class="button small outline" data-action="exam-boss">'+(examVisible?'Hide unscheduled exam logging':'Log a rescheduled or makeup exam')+'</button></div>'+
@@ -219,6 +221,7 @@ const questsHtml=()=>{
  (!todaysBosses.some(b=>b.key==='module')?check('Passed a rescheduled module exam','module',150,'Use only for an actual makeup or rescheduled exam'):'')+
  (!todaysBosses.some(b=>b.key==='problem')?check('Passed a rescheduled problem-solving exam','problem',100,'Use only for an actual makeup or rescheduled exam'):'')+
  '</div>':'');
+ const customBossCard=customToday.length?'<section class="card boss-card"><span class="kicker">⚔️ CUSTOM ACADEMIC BOSS</span><h2>Module boss battles</h2><div class="quest-list">'+customToday.map(b=>'<div class="quest '+(Array.isArray(e.bossWins)&&e.bossWins.includes(b.id)?'done':'')+'"><label><input type="checkbox" data-custom-boss="'+escape(b.id)+'" '+(Array.isArray(e.bossWins)&&e.bossWins.includes(b.id)?'checked':'')+'><span><strong>'+escape(b.title)+'</strong><small>'+escape(b.module)+' · Mark when passed</small></span></label><span class="xp-pill">+100 XP</span></div>').join('')+'</div></section>':'';
  const todayBossCard=todaysBosses.length?
  '<section class="card boss-card"><div class="today-top"><div><span class="kicker">⚔️ SCHEDULED ACADEMIC BOSS</span><h2>'+escape(todaysBosses.map(b=>b.title).join(' · '))+'</h2></div><span class="tag goldtag">'+escape(pretty(selected))+'</span></div>'+
  '<p class="hint" style="margin:10px 0 13px">Scheduled for this date. Check off after you know you passed; completing other daily quests remains optional.</p>'+
@@ -237,7 +240,7 @@ const questsHtml=()=>{
  '<div class="academic-plan-options" style="margin-top:12px"><label class="academic-plan-option"><input type="checkbox" data-academic-toggle="salQuiz" '+(academicPlan.salQuiz?'checked':'')+'><span>Show SAL Quiz today</span></label><label class="academic-plan-option"><input type="checkbox" data-academic-toggle="lab" '+(academicPlan.lab?'checked':'')+'><span>Show Anatomy Lab today</span></label></div>'+
  '<div class="divider"></div><div class="fields">'+field('Study hours','studyHours','Total today',.25)+field('Anki cards completed','ankiCards','Total today')+(academicPlan.lab?field('Anatomy lab hours','anatomyLabHours','Time in lab',.25):'')+'</div>'+
  '<p class="hint" style="margin-top:12px">Your daily checklist is saved privately in this browser. SAL Quiz is optional each day, Anatomy Lab defaults to Tuesday, and the weekly quiz appears Friday.</p>'+examBoss+'</section>'+
- todayBossCard+
+ todayBossCard+customBossCard+
  (workoutPicker||gymCard||runningCard||customRunAdd||recoveryCard?
  '<div class="quest-day-specific">'+workoutPicker+gymCard+runningCard+customRunAdd+recoveryCard+'</div>':
  '<div class="note"><strong>Recovery-focused day.</strong> No gym, run, or BJJ is scheduled. Your daily quests and recovery still count.</div>')+
@@ -270,7 +273,7 @@ const achievements=()=>{
  }).join('')+'</div><section class="card"><h2>15K Boss Battle · Chapter One</h2><p class="muted">The first 15K earns +200 XP once. After this milestone, the System continues into the Endless Ascent; your XP, badges and quest history never reset.</p><div class="actions" style="margin-top:12px">'+button(state.bonuses.some(b=>b.id==='first15k')?'15K Boss Defeated ✓':'Claim first 15K (+200 XP)','claim15k','small '+(state.bonuses.some(b=>b.id==='first15k')?'outline':''))+'</div></section></div>';
 };
 const history=()=>{const entries=dailyRecords().filter(x=>x.xp>0);return '<div class="stack"><div class="grid three">'+stat('Lifetime XP',format(total()),'All quest and boss awards')+stat('Logged Quest Days',entries.length,'Days with XP','purple')+stat('Boss Bonus XP',state.bonuses.reduce((a,b)=>a+n(b.xp),0),'One-time victories','gold')+'</div><section class="card"><h2>Daily XP History</h2>'+(entries.length?'<div class="scroll"><table class="data-table"><thead><tr><th>Date</th><th>XP</th><th>Notes</th><th></th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+escape(pretty(x.date))+'</td><td><span class="xp-pill">+'+x.xp+'</span></td><td>'+escape(x.e.notes||'')+'</td><td><button class="button small outline" data-go-date="'+x.date+'">View</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No completed quests recorded yet.</div>')+'</section></div>'};
-const settings=()=>'<div class="stack"><div class="note"><strong>Privacy:</strong> Your quest data is kept in this browser only. GitHub Pages hosts the code, not your personal data. Other browsers/devices do not automatically share progress. Export backups regularly.</div><section class="card"><h2>Hunter Settings</h2><div class="fields three">'+[['Calories','calories'],['Protein (g)','protein'],['Carbohydrates (g)','carbs'],['Fat (g)','fat'],['Steps','steps']].map(([label,k])=>'<label class="field"><span>'+label+'</span><input type="number" min="0" data-target="'+k+'" value="'+escape(state.targets[k])+'"></label>').join('')+'<label class="field"><span>Current rank (promotion by review)</span><select id="rank-select">'+['C','B','A','S'].map(k=>'<option '+(k===state.rank?'selected':'')+'>'+k+'</option>').join('')+'</select></label></div><p class="hint" style="margin-top:12px">Nutrition targets are provisional. If your energy, training or recovery suffer, adjust fueling; never chase XP by undereating.</p></section><section class="card"><h2>Backup & Restore</h2><p class="muted">Save a JSON backup to move data between devices or protect your XP history.</p><div class="actions" style="margin-top:15px">'+button('Download backup','export','small')+button('Import backup','import','small outline')+button('Erase local progress','clear','small danger')+'</div><p class="hint" style="margin-top:12px">Importing replaces your current local progress; export a backup first.</p></section><section class="card"><h2>📲 Move Hunter Progress Between Devices</h2><div class="small-list"><div class="small-item"><span><strong>1. Export</strong><small>On the device with your latest progress, choose Download backup above.</small></span></div><div class="small-item"><span><strong>2. Transfer</strong><small>Send the JSON backup privately via AirDrop, iCloud Drive, Google Drive, or email to yourself.</small></span></div><div class="small-item"><span><strong>3. Restore</strong><small>Open this same website on your other device and choose Import backup.</small></span></div><div class="small-item"><span><strong>4. Keep the latest copy</strong><small>Before switching devices again, export from whichever device you used last.</small></span></div></div><p class="hint" style="margin-top:12px">This is a manual transfer, not live synchronization. Import overwrites local progress; it does not merge changes. Automatic cloud syncing would need a separate private database and sign-in.</p></section></div>';
+const settings=()=>'<div class="stack"><div class="note"><strong>Privacy:</strong> Your quest data is kept in this browser only. GitHub Pages hosts the code, not your personal data. Other browsers/devices do not automatically share progress. Export backups regularly.</div><section class="card"><h2>Hunter Settings</h2><div class="fields three">'+[['Calories','calories'],['Protein (g)','protein'],['Carbohydrates (g)','carbs'],['Fat (g)','fat'],['Steps','steps']].map(([label,k])=>'<label class="field"><span>'+label+'</span><input type="number" min="0" data-target="'+k+'" value="'+escape(state.targets[k])+'"></label>').join('')+'<label class="field"><span>Current rank (promotion by review)</span><select id="rank-select">'+['C','B','A','S'].map(k=>'<option '+(k===state.rank?'selected':'')+'>'+k+'</option>').join('')+'</select></label></div><p class="hint" style="margin-top:12px">Nutrition targets are provisional. If your energy, training or recovery suffer, adjust fueling; never chase XP by undereating.</p></section><section class="card"><h2>Backup & Restore</h2><p class="muted">Save a JSON backup to move data between devices or protect your XP history.</p><div class="actions" style="margin-top:15px">'+button('Download backup','export','small')+button('Import backup','import','small outline')+button('Erase local progress','clear','small danger')+'</div><p class="hint" style="margin-top:12px">Importing replaces your current local progress; export a backup first.</p></section><section class="card"><h2>📲 Install THE SYSTEM on your phone</h2><p class="hint">On iPhone open in Safari → Share → Add to Home Screen. On Android use Chrome → Install app. It feels like an app, but progress is still stored locally, so export backups regularly.</p></section><section class="card"><h2>📲 Move Hunter Progress Between Devices</h2><div class="small-list"><div class="small-item"><span><strong>1. Export</strong><small>On the device with your latest progress, choose Download backup above.</small></span></div><div class="small-item"><span><strong>2. Transfer</strong><small>Send the JSON backup privately via AirDrop, iCloud Drive, Google Drive, or email to yourself.</small></span></div><div class="small-item"><span><strong>3. Restore</strong><small>Open this same website on your other device and choose Import backup.</small></span></div><div class="small-item"><span><strong>4. Keep the latest copy</strong><small>Before switching devices again, export from whichever device you used last.</small></span></div></div><p class="hint" style="margin-top:12px">This is a manual transfer, not live synchronization. Import overwrites local progress; it does not merge changes. Automatic cloud syncing would need a separate private database and sign-in.</p></section></div>';
 const render=()=>{document.getElementById('top-title').textContent=titles[view]||titles.dashboard;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.getElementById('app').innerHTML=({dashboard,quests:questsHtml,stats:()=>window.HUNTER_STATS?window.HUNTER_STATS.render(statsContext()):'<div class="empty">Analytics is loading.</div>',training,achievements,history,settings}[view]||dashboard)()};
 const setView=v=>{if(!titles[v])return;view=v;render();window.scrollTo({top:0,behavior:'smooth'})};
 document.addEventListener('click',e=>{
@@ -295,6 +298,7 @@ document.addEventListener('click',e=>{
  case 'academic-task-preset-add':{const input=document.getElementById('academic-task-preset'),value=(input?.value||'').trim();if(!value)break;const entry={...get(selected)};entry.academicTasks=[...(Array.isArray(entry.academicTasks)?entry.academicTasks:[]),{text:value,done:false}];state.entries[selected]=entry;save();render();notify('Academic task added');break}
  case 'academic-task-add':{const input=document.getElementById('academic-task-input'),value=(input?.value||'').trim();if(!value)break;const entry={...get(selected)};entry.academicTasks=[...(Array.isArray(entry.academicTasks)?entry.academicTasks:[]),{text:value.slice(0,160),done:false}];state.entries[selected]=entry;save();render();notify('Academic quest added');break}
  case 'academic-task-remove':{const index=Number(b.dataset.taskIndex),entry={...get(selected)};entry.academicTasks=[...(Array.isArray(entry.academicTasks)?entry.academicTasks:[])];if(Number.isInteger(index)&&index>=0&&index<entry.academicTasks.length){entry.academicTasks.splice(index,1);state.entries[selected]=entry;save();render()}break}
+ case 'add-boss':{const module=document.getElementById('boss-module')?.value.trim(),title=document.getElementById('boss-title')?.value.trim(),date=document.getElementById('boss-date')?.value;if(!module||!title||!date||date<START){alert('Enter module, exam title, and date.');break}const id='boss-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);state.bosses.push({id,module:module.slice(0,90),title:title.slice(0,100),date,kind:'Exam',xp:100});save();render();notify('Boss battle added');break}
  case 'toggle-bjj':{const entry={...get(selected)};entry.chosenBjj=!entry.chosenBjj;if(!entry.chosenBjj)entry.bjj=false;state.entries[selected]=entry;save();render();break}
  case 'add-custom-run':{const label=prompt('Run/walk description (e.g. 2.28 mi run/walk):');if(!label?.trim())break;const entry={...get(selected),manualRun:{label:label.trim().slice(0,120)}};state.entries[selected]=entry;save();render();notify('Run added to your schedule');break}
   case 'remove-custom-run':{if(!confirm('Remove this custom run and its check-off?'))break;const entry={...get(selected)};delete entry.manualRun;entry.run=false;delete entry.runKm;delete entry.runMinutes;state.entries[selected]=entry;save();render();break}
@@ -306,7 +310,7 @@ document.addEventListener('click',e=>{
  if(state.bonuses.some(x=>x.id==='first15k'))return;
  if(confirm('Did you complete your FIRST 15K run? This awards +200 XP exactly once.')){state.bonuses.push({id:'first15k',date:selected,xp:200,title:'Distance Breaker'});save();render();notify('+200 XP · DISTANCE BREAKER UNLOCKED!')}break;
  case 'export':{
- const blob=new Blob([JSON.stringify({version:1,entries:state.entries,bonuses:state.bonuses,rank:state.rank,targets:state.targets},null,2)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({version:2,entries:state.entries,bonuses:state.bonuses,bosses:state.bosses,rank:state.rank,targets:state.targets},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='shadow-monarch-backup-'+now()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('Backup downloaded');break}
  case 'import':document.getElementById('import-file').click();break;
  case 'clear':if(confirm('Permanently erase progress saved in this browser? Export a backup first.')){state={...base,entries:{},bonuses:[],rank:'C',targets:{...base.targets}};save();render();notify('Browser progress reset')}break;
@@ -321,6 +325,7 @@ document.addEventListener('change',e=>{
  const key=e.target.dataset.target;if(key){state.targets[key]=n(e.target.value);save();render();return}
  const academicToggle=e.target.dataset.academicToggle;
  if(academicToggle!==undefined){if(['salQuiz','lab'].includes(academicToggle)){const entry={...get(selected)};entry.academicPlan={...academicsFor(selected,entry),[academicToggle]:e.target.checked};state.entries[selected]=entry;save();render()}return}
+ const customBoss=e.target.dataset.customBoss;if(customBoss!==undefined){const boss=state.bosses.find(b=>b.id===customBoss&&b.date===selected);if(!boss)return;const entry={...get(selected)},wins=new Set(Array.isArray(entry.bossWins)?entry.bossWins:[]);if(e.target.checked)wins.add(customBoss);else wins.delete(customBoss);entry.bossWins=[...wins];state.entries[selected]=entry;save();render();return}
  const taskCheck=e.target.dataset.academicTaskCheck;
  if(taskCheck!==undefined){const index=Number(taskCheck),entry={...get(selected)};entry.academicTasks=[...(Array.isArray(entry.academicTasks)?entry.academicTasks:[])];if(Number.isInteger(index)&&index>=0&&index<entry.academicTasks.length){entry.academicTasks[index]={...entry.academicTasks[index],done:e.target.checked};state.entries[selected]=entry;save();render()}return}
  const lift=e.target.dataset.liftItem;
@@ -336,7 +341,7 @@ document.addEventListener('change',e=>{
 });
 document.getElementById('today-btn').addEventListener('click',()=>{selected=initial;setView('quests')});
 document.getElementById('import-file').addEventListener('change',async e=>{
- const f=e.target.files?.[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj.entries||typeof obj.entries!=='object'||!Array.isArray(obj.bonuses||[]))throw Error('Invalid backup');if(!confirm('Replace this browser’s progress with the imported backup?'))return;state={...base,...obj,targets:{...base.targets,...obj.targets}};save();render();notify('Hunter backup restored!')}catch(err){alert('Could not load backup: '+err.message)}finally{e.target.value=''}
+ const f=e.target.files?.[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj.entries||typeof obj.entries!=='object'||!Array.isArray(obj.bonuses||[]))throw Error('Invalid backup');if(!confirm('Replace this browser’s progress with the imported backup?'))return;state={...base,...obj,bosses:Array.isArray(obj.bosses)?obj.bosses:[],targets:{...base.targets,...obj.targets}};save();render();notify('Hunter backup restored!')}catch(err){alert('Could not load backup: '+err.message)}finally{e.target.value=''}
 });
 render();
 })();
