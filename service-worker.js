@@ -1,5 +1,5 @@
-const CACHE='hunter-shell-v5';
-const SHELL=['./','./index.html','./styles.css?v=10','./data.js?v=25','./stats.js?v=9','./app.js?v=25','./cloud.js?v=2','./favicon.svg','./manifest.webmanifest'];
+const CACHE='hunter-shell-v6';
+const SHELL=['./','./index.html','./styles.css?v=11','./data.js?v=25','./stats.js?v=9','./app.js?v=26','./cloud.js?v=2','./favicon.svg?v=2','./apple-touch-icon.png?v=2','./manifest.webmanifest?v=2'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==location.origin)return;
