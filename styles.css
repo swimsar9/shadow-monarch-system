@@ -66,3 +66,14 @@
 .health-import-panel textarea{width:100%;min-height:130px;resize:vertical;padding:12px;font-family:ui-monospace,Consolas,monospace;color:#e7e6ff;background:#0d1225;border:1px solid #384369;border-radius:10px;line-height:1.45}
 .health-import-panel .button{justify-self:start}
 @media(max-width:540px){.health-import-panel{padding:11px}.health-import-panel textarea{font-size:12px}}
+
+/* 2027 preview: Academic module boss archive */
+.boss-module{margin:15px 0;padding:15px;background:linear-gradient(135deg,rgba(105,75,185,.13),rgba(14,24,47,.7));border:1px solid #36375e;border-radius:13px}
+.boss-module h3{font-size:14px;letter-spacing:.045em;color:#e9ddff;margin:0 0 3px}
+.boss-module .hint{margin:0 0 12px}
+.boss-legacy{display:grid;gap:9px}
+.boss-legacy span{padding:11px 12px;border-radius:10px;border:1px solid rgba(115,219,158,.25);color:#b9ebcc;background:rgba(60,120,83,.09);font-size:13px}
+.boss-add{border-top:1px solid #3c3a62;margin-top:19px;padding-top:17px}
+.boss-add h3{margin:0 0 12px;color:#ded1ff;font-size:15px}
+.boss-add .button{margin-top:12px}
+@media(max-width:600px){.boss-module{padding:11px}.boss-legacy span{font-size:12px}}
