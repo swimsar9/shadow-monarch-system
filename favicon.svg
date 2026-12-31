@@ -1,22 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Shadow Monarch crown">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1a1640"/>
-      <stop offset="1" stop-color="#090e22"/>
-    </linearGradient>
-    <linearGradient id="crown" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#c0a0ff"/>
-      <stop offset="0.53" stop-color="#8b5cf6"/>
-      <stop offset="1" stop-color="#4de4f5"/>
-    </linearGradient>
-    <radialGradient id="aura">
-      <stop offset="0" stop-color="#704cda" stop-opacity=".5"/>
-      <stop offset="1" stop-color="#704cda" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect x="1.5" y="1.5" width="61" height="61" rx="15" fill="url(#bg)" stroke="#9670f2" stroke-width="2"/>
-  <circle cx="32" cy="34" r="28" fill="url(#aura)"/>
-  <path d="M13 22 23 31 32 15 41 31 51 22 46 44H18Z" fill="url(#crown)" stroke="#c9bbff" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M32 24 37.5 33 32 40 26.5 33Z" fill="#0b1530" stroke="#b8fbff" stroke-width="1.2" stroke-linejoin="round"/>
-  <path d="M20 49H44" stroke="#5deaff" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Shadow Monarch neon crown emblem">
+<defs>
+ <radialGradient id="night" cx="50%" cy="46%" r="80%"><stop stop-color="#231047"/><stop offset=".53" stop-color="#100920"/><stop offset="1" stop-color="#080613"/></radialGradient>
+ <radialGradient id="halo"><stop stop-color="#8430f5" stop-opacity=".58"/><stop offset=".53" stop-color="#6521be" stop-opacity=".21"/><stop offset="1" stop-color="#711bf2" stop-opacity="0"/></radialGradient>
+ <linearGradient id="iron" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#c66cff"/><stop offset=".3" stop-color="#893bff"/><stop offset=".65" stop-color="#5a22be"/><stop offset="1" stop-color="#ac69ff"/></linearGradient>
+ <linearGradient id="blade" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#edd4ff"/><stop offset=".3" stop-color="#b77bff"/><stop offset=".65" stop-color="#7b31ed"/><stop offset="1" stop-color="#3a126a"/></linearGradient>
+ <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8ffff"/><stop offset=".47" stop-color="#73faff"/><stop offset="1" stop-color="#33a9ff"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+ <filter id="gemglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5"/></filter>
+</defs>
+<rect width="180" height="180" fill="url(#night)"/>
+<circle cx="90" cy="94" r="92" fill="url(#halo)"/>
+<g opacity=".28" stroke="#a650ff" fill="none" stroke-width="2.2">
+ <path d="M12 115Q40 155 64 164M168 115Q140 155 116 164M17 60Q22 25 53 15M163 60Q158 25 127 15"/>
+ <path d="M25 138Q30 165 51 170M155 138Q150 165 129 170"/>
+</g>
+<g filter="url(#glow)" fill="none" stroke="#9e4dff" stroke-width="9" opacity=".72">
+ <path d="M90 19 109 70 120 42 132 83 154 58 147 121 126 120 90 157 54 120 33 121 26 58 48 83 60 42 71 70Z"/>
+</g>
+<path d="M90 18 105 66 119 40 130 84 152 56 145 118 124 116 90 151 56 116 35 118 28 56 50 84 61 40 75 66Z" fill="#160824" stroke="url(#blade)" stroke-width="4" stroke-linejoin="round"/>
+<g stroke-linejoin="round">
+ <path d="M90 23 82 80 73 72 61 46 59 102 43 97 30 65 35 112 55 111 77 139 90 163 103 139 125 111 145 112 150 65 137 97 121 102 119 46 107 72 98 80Z" fill="url(#iron)" opacity=".88"/>
+ <path d="M90 25 82 93 72 82 62 50 63 109 44 101 31 65 39 114 63 116 90 157 117 116 141 114 149 65 136 101 117 109 118 50 108 82 98 93Z" fill="#12081f"/>
+ <path d="M90 27 84 98 80 105 90 150 100 105 96 98Z" fill="url(#blade)"/>
+</g>
+<g fill="none" stroke="url(#blade)" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M38 112Q53 106 68 115L88 150M142 112Q127 106 112 115L92 150" stroke-width="3.7"/>
+ <path d="M49 95Q62 76 72 109M131 95Q118 76 108 109" stroke-width="3.2"/>
+ <path d="M35 110 19 126 42 120M145 110 161 126 138 120" stroke-width="2.5"/>
+</g>
+<path d="M90 89 103 108 90 132 77 108Z" fill="#3b1b90" filter="url(#gemglow)"/>
+<path d="M90 89 101 108 90 127 79 108Z" fill="url(#gem)" stroke="#ddfaff" stroke-width="1.7"/>
+<path d="M90 93 90 124 83 108Z" fill="#e4fdff" opacity=".78"/>
+<path d="M90 136 97 148 90 169 83 148Z" fill="#ab6dff" opacity=".85"/>
+<g fill="#ca91ff" opacity=".7"><circle cx="36" cy="29" r="1.1"/><circle cx="152" cy="39" r="1.1"/><circle cx="17" cy="92" r="1.3"/><circle cx="160" cy="135" r=".9"/></g>
 </svg>
