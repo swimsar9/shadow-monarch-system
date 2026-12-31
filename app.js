@@ -255,7 +255,7 @@ const dashboard=()=>{const t=total(),l=lvFor(t),e=get(selected),recent=dailyReco
  const bossLabel='∞';
  const thisYear=String(new Date().getFullYear());
  const seasonXP=dailyRecords().filter(x=>x.date.startsWith(thisYear)).reduce((a,b)=>a+b.xp,0);
- return '<div class="stack"><section class="hero"><div class="meta">✦ HUNTER STATUS · ' +phase+'</div><h2>'+escape(state.rank)+'-RANK HUNTER</h2><p class="subtitle">Level '+l.level+' · The road to S-Rank starts with consistency.</p><div class="hero-stats"><div class="hero-stat"><strong>'+format(t)+' XP</strong><small>TOTAL EXPERIENCE</small></div><div class="hero-stat"><strong>'+format(l.remaining)+' / '+format(l.need)+'</strong><small>LEVEL PROGRESS</small></div><div class="hero-stat"><strong>'+bossLabel+'</strong><small>'+(postGate?'NO END DATE':'ENDURANCE BOSS')+'</small></div></div>'+bar(l.remaining,l.need)+'<span class="tag">✨ Shadow Monarch Edition</span></section>'+
+ return '<div class="stack"><section class="hero"><div class="meta">✦ HUNTER STATUS · ' +phase+'</div><h2>'+escape(state.rank)+'-RANK HUNTER</h2><p class="subtitle">Level '+l.level+' · The road to S-Rank starts with consistency.</p><div class="hero-stats"><div class="hero-stat"><strong>'+format(t)+' XP</strong><small>TOTAL EXPERIENCE</small></div><div class="hero-stat"><strong>'+format(l.remaining)+' / '+format(l.need)+'</strong><small>LEVEL PROGRESS</small></div><div class="hero-stat"><strong>'+bossLabel+'</strong><small>NO END DATE</small></div></div>'+bar(l.remaining,l.need)+'<span class="tag">✨ Shadow Monarch Edition</span></section>'+
  '<div class="grid four">'+stat('Level',l.level,'Next level in '+format(l.need-l.remaining)+' XP')+stat('Quests logged',dailyRecords().filter(a=>a.xp>0).length,'Days with earned XP','purple')+stat('Gym sessions',sum('gym'),'Your chosen workouts','green')+stat('Runs logged',sum('run'),'Your chosen run days','gold')+'</div>'+
  '<div class="note"><strong>Season '+thisYear+':</strong> '+format(seasonXP)+' XP this calendar year · Your lifetime XP and all achievements carry forward forever.</div>'+
  upcomingBossBoard()+
@@ -265,7 +265,8 @@ const dashboard=()=>{const t=total(),l=lvFor(t),e=get(selected),recent=dailyReco
 };
 const training=()=>{
  const programs=DATA.gym||{},names={Monday:'Glutes',Tuesday:'Back & Core',Wednesday:'Glutes & Quads',Thursday:'Chest & Core',Friday:'Glutes & Hamstrings',UpperBody:'Upper Body',FullBody:'Full Body'};
- const keys=Object.keys(programs),chosen=keys.includes(activeDay)?activeDay:keys[0],workout=(programs[chosen]||[]).filter(([exercise])=>!(/\brun$/i).test(exercise));
+ const ordered=['Monday','Tuesday','Wednesday','Thursday','Friday','UpperBody','FullBody'];
+ const keys=[...ordered.filter(k=>Object.prototype.hasOwnProperty.call(programs,k)),...Object.keys(programs).filter(k=>!ordered.includes(k))],chosen=keys.includes(activeDay)?activeDay:keys[0],workout=(programs[chosen]||[]).filter(([exercise])=>!(/\brun$/i).test(exercise));
  return '<div class="stack"><section class="card"><span class="kicker">⚔️ TRAINING LIBRARY</span><h2>Gym Programs</h2><p class="hint" style="margin-top:8px">Your original routines, preserved. Choose any program to see its exercises and sets; use Daily Quests to select what you actually do each day.</p>'+
  '<div class="day-tabs" style="margin-top:15px">'+keys.map(key=>'<button data-day="'+escape(key)+'" class="'+(chosen===key?'active':'')+'">'+escape(names[key]||key)+'</button>').join('')+'</div>'+
  '<h3 style="margin-top:18px">'+escape(names[chosen]||chosen)+'</h3><div class="divider"></div>'+
