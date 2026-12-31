@@ -169,3 +169,32 @@
  .mobile-nav small{font-size:9px}
  .mobile-quick-actions button{padding:12px 10px}
 }
+
+
+/* V11.1 · iPhone portrait overflow fix. Keep scrolling inside charts/tables. */
+@media(max-width:700px){
+  .shell,.main-shell,main,#app,
+  #app>.stack,.stack,.stack>*,.grid,.grid>*,
+  .card,.hero,.analytics-categories,.analytics-categories>*,
+  .today-top,.today-top>*{min-width:0;max-width:100%}
+  #app>.stack,.stack{grid-template-columns:minmax(0,1fr)}
+  .grid.four{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid.four>.card{min-width:0;width:100%;overflow:hidden}
+  .stat-value{font-size:clamp(1.18rem,5vw,1.65rem);max-width:100%;overflow-wrap:anywhere;word-break:normal}
+  .stat-label,.stat-detail,.hero-stat strong,.metric strong{overflow-wrap:anywhere}
+  .hero-stats,.hero-stat{min-width:0;max-width:100%}
+  .analytics-picker{min-width:0;width:100%}
+  .analytics-chart{width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .analytics-chart .analytics-bar-col{min-width:28px;flex:1 0 28px}
+  .analytics-chart .analytics-bar-col strong{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .analytics-categories .metric{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+  .analytics-categories .metric span{flex:1 1 145px;min-width:0;overflow-wrap:anywhere}
+  .analytics-categories .metric strong{flex:1 1 88px;min-width:0;text-align:right;overflow-wrap:anywhere}
+  .scroll{width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .scroll .data-table{width:max-content;min-width:100%}
+}
+@media(max-width:375px){
+ .grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid.four>.card{padding:12px 11px}
+ .stat-value{font-size:1.12rem}
+}
