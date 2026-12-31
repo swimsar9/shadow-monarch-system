@@ -152,6 +152,9 @@ window.HUNTER_CLOUD = (() => {
     try {
       const row = await fetchRow();
       if (!row) {say('Cloud save not found. Local progress has not been changed.');return;}
+      // A local change may have arrived while the remote read was in flight.
+      // Never replace that edit with an older cloud snapshot.
+      if (pending.length) {queueFlush();return;}
       if (row.revision !== remoteRev) {
         remoteRev = row.revision;
         setLocal(row.progress || {});
