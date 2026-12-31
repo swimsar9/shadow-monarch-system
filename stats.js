@@ -71,13 +71,20 @@ const table=s=>{
  const periods=new Map(),group=d=>scope==='year'?d.slice(0,7):scope==='lifetime'?d.slice(0,4):d;
  for(const [d,e] of s.rows){const k=group(d);if(!periods.has(k))periods.set(k,[]);periods.get(k).push([d,e])}
  const keys=[...periods.keys()].sort().reverse().slice(0,70);
- const cols=['studyHours','ankiCards','runKm','runMi','pushups','situps','burpees','steps','sleepHours','xp'];
- let html='<div class="scroll" style="margin-top:13px"><table class="data-table"><thead><tr><th>Period</th>'+['Study h','Cards','Run km','Run mi','Pushups','Sit-ups','Burpees','Steps','Sleep h','XP'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';
- for(const key of keys){const rows=periods.get(key),name=scope==='year'?formDate(key+'-01').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',year:'numeric'}):scope==='lifetime'?key:nice(key,true);
- html+='<tr><td><strong>'+safe(name)+'</strong></td>'+cols.map(col=>'<td>'+safe(fmt(rows.reduce((n,[d,e])=>n+val(e,col,d,s._ctx.xpFor),0),['runKm','runMi','studyHours','sleepHours'].includes(col)?1:0))+'</td>').join('')+'</tr>'}
- html+='</tbody></table></div>';
+ const columns=[['studyHours','Study h'],['ankiCards','Anki cards'],['runKm','Run km'],['runMi','Run mi'],['pushups','Pushups'],['situps','Sit-ups'],['burpees','Burpees'],['steps','Steps'],['sleepHours','Sleep h'],['xp','XP']];
+ const periodName=key=>scope==='year'?formDate(key+'-01').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',year:'numeric'}):scope==='lifetime'?key:nice(key,true);
+ const periodValues=rows=>columns.map(([col,label])=>({
+  col,label,value:fmt(rows.reduce((n,[d,e])=>n+val(e,col,d,s._ctx.xpFor),0),['runKm','runMi','studyHours','sleepHours'].includes(col)?1:0)
+ }));
+ const all=keys.map(key=>({name:periodName(key),values:periodValues(periods.get(key))}));
+ const desktop='<div class="scroll desktop-breakdown" style="margin-top:13px"><table class="data-table"><thead><tr><th>Period</th>'+columns.map(([,label])=>'<th>'+safe(label)+'</th>').join('')+'</tr></thead><tbody>'+
+ all.map(item=>'<tr><td><strong>'+safe(item.name)+'</strong></td>'+item.values.map(v=>'<td>'+safe(v.value)+'</td>').join('')+'</tr>').join('')+
+ '</tbody></table></div>';
+ const mobile='<div class="mobile-breakdown">'+all.map(item=>'<article class="mobile-period-card"><h3>'+safe(item.name)+'</h3><div class="mobile-period-grid">'+
+ item.values.map(v=>'<div class="mobile-period-metric"><span>'+safe(v.label)+'</span><strong>'+safe(v.value)+'</strong></div>').join('')+
+ '</div></article>').join('')+'</div>';
  return '<section class="card"><div class="today-top"><div><h2>'+(scope==='year'?'Monthly':scope==='lifetime'?'Annual':'Daily')+' Breakdown</h2><p class="hint">Review the numbers behind your progress.</p></div><button class="button small outline" data-stats-action="csv">Download lifetime CSV ↓</button></div>'+
- (keys.length?html:'<div class="empty">Nothing recorded for this period yet. Log your first daily quest!</div>')+'</section>';
+ (keys.length?desktop+mobile:'<div class="empty">Nothing recorded for this period yet. Log your first daily quest!</div>')+'</section>';
 };
 const render=ctx=>{
  if(!focus)focus=ctx.selected||ctx.start;
