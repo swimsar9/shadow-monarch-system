@@ -32,7 +32,7 @@
     </aside>
     <div class="main-shell">
       <header class="topbar">
-        <div><span class="eyebrow">PLAYER INTERFACE / V10.0</span><h1 id="top-title">COMMAND CENTER</h1></div>
+        <div><div class="mobile-brand"><img src="./favicon.svg?v=2" alt="" width="36" height="36"><span><strong>THE SYSTEM</strong><small>SHADOW MONARCH EDITION</small></span></div><span class="eyebrow">PLAYER INTERFACE / V11.0</span><h1 id="top-title">COMMAND CENTER</h1></div>
         <div class="status"><span class="status-orb"></span> SYSTEM READY <button class="button small outline" id="today-btn">Today's quests ↗</button></div>
       </header>
       <main id="app" tabindex="-1"></main>
@@ -40,12 +40,11 @@
     </div>
   </div>
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
-    <button data-view="dashboard">◈<small>Home</small></button>
-    <button data-view="quests">☷<small>Quests</small></button>
-    <button data-view="stats">▥<small>Stats</small></button>
-    <button data-view="training">⌁<small>Train</small></button>
-    <button data-view="achievements">✧<small>Badges</small></button>
-    <button data-view="settings">⚙<small>More</small></button>
+    <button data-view="dashboard" aria-label="Home"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z"/><path d="M9 21v-8h6v8"/></svg><small>Home</small></button>
+    <button data-view="quests" aria-label="Quests"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><small>Quests</small></button>
+    <button data-view="stats" aria-label="Stats"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m5 10V4m5 16v-8m5 8v-13"/><path d="M2 20h20"/></svg><small>Stats</small></button>
+    <button data-view="training" aria-label="Train"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5M5 5l2 2M3 7l4-4M17 21l4-4M17 17l2 2"/></svg><small>Train</small></button>
+    <button data-view="settings" aria-label="More"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15l1 1.7-2 2-1.7-1A8 8 0 0 1 15 19.4l-.5 2.1h-3l-.5-2.1A8 8 0 0 1 7.3 17l-1.7 1-2-2 1-1.7A8 8 0 0 1 4.6 12l-2.1-.5v-3L4.6 8A8 8 0 0 1 6.3 5.3l-1-1.7 2-2 1.7 1A8 8 0 0 1 12 3.6"/></svg><small>More</small></button>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <input id="import-file" type="file" accept=".json,application/json" hidden>
