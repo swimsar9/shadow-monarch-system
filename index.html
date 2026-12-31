@@ -36,7 +36,7 @@
         <div class="status"><span class="status-orb"></span> SYSTEM READY <button class="button small outline" id="today-btn">Today's quests ↗</button></div>
       </header>
       <main id="app" tabindex="-1"></main>
-      <footer>THE SYSTEM · NO NEGATIVE XP · SAVE YOUR PROGRESS <span>LOCAL BROWSER STORAGE · BACK UP OFTEN</span></footer>
+      <footer>THE SYSTEM · NO NEGATIVE XP · SAVE YOUR PROGRESS <span>LOCAL + OPTIONAL PRIVATE CLOUD · BACK UP OFTEN</span></footer>
     </div>
   </div>
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
@@ -51,7 +51,9 @@
   <input id="import-file" type="file" accept=".json,application/json" hidden>
   <script src="data.js?v=25"></script>
   <script src="stats.js?v=9"></script>
-  <script src="app.js?v=24"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="cloud.js?v=1"></script>
+  <script src="app.js?v=25"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}</script>
 </body>
 </html>
